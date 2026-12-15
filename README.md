@@ -46,15 +46,32 @@ Because the raw DLUHC dataset spans nearly a decade across two relational tables
 
 ---
 
-## 5. Strategic Recommendations (Act Phase)
-1. **Target Private Rented Sector (PRS) Pre-1950 Houses:** Focus council enforcement and ECO4/GBIS grant signposting on private landlords owning pre-1950 Band D–G houses, where an average **+19.1-point gain** moves properties straight into Band C compliance.
-2. **Bundle Wall & Floor Insulation Packages:** Promote combined internal/external solid-wall and suspended-floor insulation for houses to capture **~£485–£491/year** in household heating savings alongside major winter gas demand cuts.
-3. **Deploy Typology-Specific Guidance for Flats:** Where external wall modifications face leasehold or structural barriers in Flats and Maisonettes, prioritize roof/sloping ceiling insulation and smart heating control upgrades.
+## 5. Strategic Solutions & Trade-off Analysis
+To reduce carbon emissions in pre-1950 Band D–G dwellings within constrained municipal budgets, three strategic options were evaluated:
+
+| Strategy Option | Description | Pros | Cons |
+| :--- | :--- | :--- | :--- |
+| **Option A (Recommended): Targeted Fabric-First PRS Campaign** | Focus ECO4/GBIS grants and MEES enforcement on pre-1950 Band D–G Private Rented houses, bundling 50 mm internal/external wall insulation with suspended floor insulation. | • Highest EPC uplift (**+19.1 points**, moving homes straight into Band C)<br>• Delivers **£485–£491/year** in household bill cuts<br>• Concentrates public funds on highest-emitting stock | • Requires landlord engagement and upfront capital co-funding<br>• Internal wall insulation slightly reduces internal floor area |
+| **Option B: Borough-Wide Light-Touch Upgrades** | Subsidize low-cost measures (LED lighting, smart heating controls, draught-proofing) across all Band D–G homes regardless of age or tenure. | • Fast rollout with minimal disruption to residents<br>• Lower upfront cost per household | • Insufficient efficiency gain to lift Band E–G homes to Band C<br>• Fails to address underlying heat loss through uninsulated solid walls |
+| **Option C: Flat & Maisonette Roof/Heating Focus** | Prioritize sloping ceiling/flat roof insulation and heating controls across multi-unit apartment blocks. | • High bill savings (**up to £550/year**) for top-floor flats<br>• Avoids external facade planning hurdles | • Narrower applicability across the total housing stock<br>• Leasehold freeholder consent can delay delivery |
 
 ---
 
-## 6. Repository Structure
-* `README.md` — End-to-end case study report, methodology, key findings, and dashboard preview.
+## 6. Conclusion, Key Learnings & Next Steps
+
+### Key Takeaways & Learnings
+* **Data Granularity Matters:** Deduplicating repeat lodgements by `UPRN` and segmenting by both construction era and property typology prevented inflated stock estimates and revealed that **houses and flats require fundamentally different retrofit packages**.
+* **Targeted vs. Broad Allocation:** Because Band E–G homes emit up to **5× more CO2** than Band C homes, targeted fabric-first interventions outperform universal light-touch subsidies on carbon abatement per pound spent.
+
+### Actionable Next Steps (What, Who, When)
+* **Q1 (Months 1–3) — Data Targeting & Landlord Outreach:** **Brent Council Housing & Sustainability Team** to cross-reference pre-1950 Band D–G private rented properties against local landlord licensing registers and issue targeted MEES compliance & grant eligibility notices.
+* **Q2–Q3 (Months 4–9) — Retrofit Delivery & Installer Partnership:** **Approved Retrofit Coordinators & Local Supply-Chain Contractors** to conduct archetype surveys and deliver bundled wall + floor insulation packages, prioritizing fuel-poor households first.
+* **Q4 (Months 10–12) — Post-Retrofit Verification:** **Council Energy Data Analysts** to track newly lodged EPC certificates (`LODGEMENT_DATE` post-upgrade) to verify realized EPC band shifts toward Band C and measure actual carbon reductions.
+
+---
+
+## 7. Repository Structure
+* `README.md` — End-to-end case study report, methodology, trade-off analysis, and dashboard preview.
 * `brent_epc_dashboard.png` — High-resolution export of the 4-panel Tableau executive dashboard.
 * `sql/brent_epc_analysis.sql` — BigQuery SQL script covering deduplication, cleaning, and 5 analytical aggregations.
 * `data/` — Aggregated summary CSV files (`01` to `05`) powering the Tableau visualizations.
