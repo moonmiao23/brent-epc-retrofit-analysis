@@ -1,47 +1,60 @@
 # Decarbonizing Brent’s Housing Stock: Domestic EPC & Retrofit Strategy (2017–2026)
 
-## 1. Executive Summary & Business Task
-This capstone project analyzes domestic Energy Performance Certificate (EPC) records and retrofit recommendations for the **London Borough of Brent** spanning **January 2017 to November 2026**. The objective is to identify high-emission residential segments, benchmark energy performance across building eras and tenures, and prioritize cost-effective retrofit interventions to guide local authority decarbonization funding and Minimum Energy Efficiency Standards (MEES) compliance.
-
-* **Interactive Dashboard:** [View Live on Tableau Public](https://public.tableau.com/app/profile/fanfan.miao/viz/Brent_EPC_Retrofit_Dashboard/DecarbonisingBrentsHousingStockEPCRetrofitStrategy20172026)
-* **Tools Used:** Google BigQuery (SQL), Tableau Public, GitHub
+* **Live Interactive Dashboard:** [Explore on Tableau Public](https://public.tableau.com/app/profile/fanfan.miao/viz/Brent_EPC_Retrofit_Dashboard/DecarbonisingBrentsHousingStockEPCRetrofitStrategy20172026)
+* **Tech Stack:** Google BigQuery (SQL) • Tableau Public • GitHub
+* **Dataset:** UK DLUHC Open Domestic EPC Data — London Borough of Brent (Jan 2017 – Nov 2026)
 
 ---
 
-## 2. Data Sources & Methodology
-* **Dataset:** UK Department for Levelling Up, Housing and Communities (DLUHC) Open EPC Data for Brent (`certificates_raw` and `recommendations_raw`, Jan 2017 – Nov 2026).
-* **Data Processing (BigQuery SQL):**
-  * Cleaned duplicate lodgements and standardized property types, tenure categories, and construction age bands.
-  * Aggregated environmental impact metrics (`CO2_EMISSIONS_CURRENT`), current vs. potential energy efficiency scores (`CURRENT_ENERGY_EFFICIENCY` vs. `POTENTIAL_ENERGY_EFFICIENCY`), and estimated annual heating cost savings.
-  * Joined `certificates_raw` and `recommendations_raw` on `LMK_KEY` to isolate top-impact measures specifically for underperforming **Band D–G** dwellings.
+## 1. Executive Summary
+This case study analyzes **90,426 domestic Energy Performance Certificate (EPC) records** and linked retrofit recommendations for the **London Borough of Brent** (2017–2026). The goal is to help local policymakers and housing stakeholders allocate decarbonization funding effectively and enforce Minimum Energy Efficiency Standards (MEES).
+
+**Core Takeaway:** While **Bands C and D** make up the largest share of Brent’s housing stock, **Band E–G dwellings emit up to 5× more CO2 per home** (5.24–10.15 tonnes/year vs. 2.06 tonnes in Band C). Prioritizing fabric-first upgrades—specifically **50 mm internal/external wall insulation** and **suspended floor insulation**—on **pre-1950 Band D–G houses** (especially in the private rented sector) lifts average efficiency scores by **+19.1 to +22.9 points** into Band C while saving households **£485–£491/year** on heating bills.
 
 ---
 
-## 3. Key Analytical Findings
-
-| Dimension | Key Finding | Strategic Implication |
-| :--- | :--- | :--- |
-| **EPC Distribution & Emissions** | Bands **C** (33,119) and **D** (28,974) dominate Brent's housing stock, while **Band E–G** properties emit **5.24 to 10.15 tonnes of CO2/year**—up to **5× higher** than Band C (2.06 tonnes). | Targeted retrofits on the relatively small cohort of Band E–G homes yield disproportionate carbon reductions per dwelling. |
-| **Construction Era Gap** | Pre-1950 dwellings average an EPC score of **~64.1–64.3** with **£290–£299/year** in achievable heating bill savings, compared to **81.9** (£5/year saving) for post-2003 builds. | Fabric-first insulation grants should prioritize pre-1950 solid-wall and uninsulated floor stock. |
-| **Tenure & Property Type** | **Houses and Bungalows** across both owner-occupied and private rented sectors show the largest efficiency uplift potential (**+19.1 to +22.9 EPC points**), comfortably crossing the Band C threshold (69+). | Private landlords of older houses represent the highest-leverage group for MEES enforcement and grant co-funding. |
-| **Top D–G Retrofit Measures** | **50 mm internal/external wall insulation** and **suspended floor insulation** offer the widest applicability alongside **£485–£491/year** average heating savings for houses, while **flat roof/sloping ceiling insulation** delivers up to **£550/year**. | Prioritize fabric insulation packages over standalone lighting or control upgrades for deep bill and carbon cuts. |
+## 2. Business Task & Analytical Approach
+Local authorities face tight retrofit budgets and cannot subsidize every property equally. To turn raw administrative records into actionable policy guidance, I structured the analysis around four sequential questions:
+1. **Baseline & Carbon Hotspots:** Which EPC bands dominate Brent’s housing stock, and where are per-dwelling CO2 emissions concentrated?
+2. **Building Age Benchmark:** How sharply does energy efficiency drop in older construction eras, and how much heating bill relief is achievable?
+3. **Tenure & Typology Leverage:** Which combinations of property type (House vs. Flat) and tenure (Owner-Occupied, Private Rented, Social Rented) offer the largest EPC score uplift?
+4. **Intervention Prioritization:** Among Band D–G homes, which specific retrofit measures deliver the highest bill and carbon savings across Houses vs. Flats?
 
 ---
 
-## 4. Executive Dashboard
+## 3. Data Preparation & Cleaning Process (BigQuery SQL)
+Because the raw DLUHC dataset spans nearly a decade across two relational tables (`certificates_raw` and `recommendations_raw`), I used **Google BigQuery** to clean, deduplicate, and aggregate the data before visualization:
+
+* **Deduplicating Repeat Lodgements:** A single property can receive multiple EPC assessments over 10 years. To avoid double-counting housing stock, I used `QUALIFY ROW_NUMBER() OVER (PARTITION BY UPRN/Address ORDER BY LODGEMENT_DATE DESC) = 1` to retain only each dwelling’s most recent certificate.
+* **Standardizing Messy Categorical Fields:** Raw `CONSTRUCTION_AGE_BAND` and `TENURE` fields contained inconsistent labels, legacy sub-bands, and placeholder strings (`INVALID!`, `NO DATA!`). I consolidated these into 6 clean historical construction cohorts and 3 standardized tenure groups using `CASE` logic.
+* **Type Casting & Filtering:** Cast string-formatted energy scores, CO2 figures, and heating cost fields to `FLOAT64` using `SAFE_CAST`, filtered out non-standard ratings outside A–G, and inner-joined cleaned certificates with `recommendations_raw` on `LMK_KEY` to isolate top interventions for **Band D–G** dwellings.
+
+*(Full reproducible queries are available in [`sql/brent_epc_analysis.sql`](sql/brent_epc_analysis.sql), and aggregated outputs are stored in [`data/`](data/).)*
+
+---
+
+## 4. Key Findings & Executive Dashboard
+
 ![Brent EPC & Retrofit Strategy Dashboard](brent_epc_dashboard.png)
+
+| Analytical Dimension | Key Quantitative Finding | Strategic Implication |
+| :--- | :--- | :--- |
+| **1. EPC Distribution & Emissions** | **Band C** (33,119) and **Band D** (28,974) represent the bulk of assessed homes, whereas **Band E–G** homes average **5.24 to 10.15 tonnes of CO2/year**—up to **5× higher** than Band C (2.06 tonnes). | Targeting the smaller tail of Band E–G properties yields disproportionate carbon abatement per pound spent. |
+| **2. Construction Era Gap** | Pre-1950 homes average an EPC score of **~64.1–64.3** with **£290–£299/year** in potential heating savings, compared to **81.9** (£5/year saving) for post-2003 builds. | Grant eligibility criteria should weight pre-1950 solid-wall and uninsulated floor stock heavily. |
+| **3. Tenure & Property Type** | **Houses and Bungalows** in both private rented and owner-occupied sectors show the largest efficiency uplift (**+19.1 to +22.9 EPC points**), comfortably crossing the Band C threshold (69+). | Private landlords of older houses represent the highest-leverage cohort for MEES compliance outreach. |
+| **4. Top D–G Retrofit Measures** | **50 mm internal/external wall insulation** (£491/year saving) and **suspended floor insulation** (£485/year saving) lead in applicability and impact for houses, while **flat roof/sloping ceiling insulation** saves up to **£550/year**. | Prioritize fabric insulation packages over standalone lighting or control tweaks for deep bill and carbon reductions. |
 
 ---
 
 ## 5. Strategic Recommendations (Act Phase)
-1. **Launch a Private Rented Sector (PRS) House Retrofit Campaign:** Focus local council outreach and ECO4/GBIS grant signposting on private landlords owning pre-1950 Band D–G houses, where average gains of **+19.1 points** lift properties straight into Band C.
-2. **Prioritize Solid Wall & Floor Insulation Packages:** Bundle internal/external wall insulation with floor insulation for houses to capture **~£485–£491/year** in household bill reductions while cutting peak winter gas demand.
-3. **Tailor Flat vs. House Interventions:** Deploy targeted roof/ceiling insulation and heating control upgrades for Flats and Maisonettes where external wall alterations face leasehold or structural constraints.
+1. **Target Private Rented Sector (PRS) Pre-1950 Houses:** Focus council enforcement and ECO4/GBIS grant signposting on private landlords owning pre-1950 Band D–G houses, where an average **+19.1-point gain** moves properties straight into Band C compliance.
+2. **Bundle Wall & Floor Insulation Packages:** Promote combined internal/external solid-wall and suspended-floor insulation for houses to capture **~£485–£491/year** in household heating savings alongside major winter gas demand cuts.
+3. **Deploy Typology-Specific Guidance for Flats:** Where external wall modifications face leasehold or structural barriers in Flats and Maisonettes, prioritize roof/sloping ceiling insulation and smart heating control upgrades.
 
 ---
 
 ## 6. Repository Structure
-* `README.md` — Project overview, methodology, key findings, and dashboard preview.
+* `README.md` — End-to-end case study report, methodology, key findings, and dashboard preview.
 * `brent_epc_dashboard.png` — High-resolution export of the 4-panel Tableau executive dashboard.
-* `sql/` — BigQuery SQL scripts used for data cleaning, aggregation, and D–G retrofit joins.
-* `data/` — Aggregated summary CSV outputs powering the Tableau visualizations.
+* `sql/brent_epc_analysis.sql` — BigQuery SQL script covering deduplication, cleaning, and 5 analytical aggregations.
+* `data/` — Aggregated summary CSV files (`01` to `05`) powering the Tableau visualizations.
