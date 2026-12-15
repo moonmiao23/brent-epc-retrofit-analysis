@@ -1,0 +1,13 @@
+tenure,property_type,certificate_count,avg_current_score,avg_score_gain
+owner-occupied,Flat,12267,70.5,7.1
+owner-occupied,House,11370,62.1,19.8
+owner-occupied,Maisonette,1282,67.0,9.0
+owner-occupied,Bungalow,306,60.6,22.2
+rented (private),Flat,24159,68.5,7.9
+rented (private),House,7880,63.6,19.1
+rented (private),Maisonette,2077,65.7,9.6
+rented (private),Bungalow,211,61.5,22.9
+rented (social),Flat,8309,71.2,6.2
+rented (social),House,2712,66.9,16.9
+rented (social),Maisonette,632,68.0,7.5
+rented (social),Bungalow,115,66.3,19.0
